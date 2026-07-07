@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quant Quest Academy | Kapalı Beta</title>
+  <meta name="description" content="Trader zihniyetini oyunlaştırarak öğren. Quant Quest Academy kapalı beta için bekleme listesine katıl.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg:#030712;
+      --surface:rgba(15,23,42,.55);
+      --surface-light:rgba(30,41,59,.6);
+      --border:rgba(148,163,184,.12);
+      --primary:#38bdf8;
+      --primary-2:#818cf8;
+      --accent:#f472b6;
+      --success:#34d399;
+      --text:#f8fafc;
+      --muted:#94a3b8;
+      --radius:20px;
+      --shadow:0 25px 80px -20px rgba(56,189,248,.25);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+      line-height:1.6;
+    }
+
+    /* Ambient background */
+    .ambient{
+      position:fixed;
+      inset:0;
+      z-index:-2;
+      background:
+        radial-gradient(circle at 20% 20%,rgba(56,189,248,.18) 0%,transparent 45%),
+        radial-gradient(circle at 80% 10%,rgba(129,140,248,.15) 0%,transparent 40%),
+        radial-gradient(circle at 50% 90%,rgba(244,114,182,.12) 0%,transparent 45%),
+        radial-gradient(circle at 10% 80%,rgba(52,211,153,.10) 0%,transparent 35%);
+      animation:pulseGlow 10s ease-in-out infinite alternate;
+    }
+    .mesh{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      opacity:.35;
+      background-image:
+        linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+      background-size:60px 60px;
+      mask-image:radial-gradient(circle at 50% 0%,black,transparent 70%);
+    }
+    @keyframes pulseGlow{
+      0%{filter:blur(0px) brightness(1)}
+      100%{filter:blur(2px) brightness(1.15)}
+    }
+
+    /* Nav */
+    nav{
+      position:fixed;
+      top:0;left:0;right:0;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:20px 6%;
+      z-index:100;
+      backdrop-filter:blur(12px);
+      background:linear-gradient(180deg,rgba(3,7,18,.8),transparent);
+    }
+    .logo{
+      display:flex;align-items:center;gap:10px;
+      font-family:'Space Grotesk',sans-serif;
+      font-weight:700;font-size:1.15rem;
+      color:var(--text);
+      text-decoration:none;
+    }
+    .logo-badge{
+      width:38px;height:38px;border-radius:10px;
+      overflow:hidden;
+      background:transparent;
+      display:grid;place-items:center;
+    }
+    .logo-badge img{
+      width:100%;height:100%;object-fit:cover;
+    }
+    .nav-cta{
+      padding:10px 22px;border-radius:999px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#0f172a;font-weight:700;font-size:.9rem;
+      text-decoration:none;box-shadow:0 8px 24px rgba(56,189,248,.25);
+      transition:transform .2s,box-shadow .2s;
+    }
+    .nav-cta:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(56,189,248,.35)}
+
+    /* Hero */
+    .hero{
+      min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:140px 6% 80px;text-align:center;
+      position:relative;
+    }
+    .beta-pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 18px;border-radius:999px;
+      background:rgba(56,189,248,.10);
+      border:1px solid rgba(56,189,248,.25);
+      color:#7dd3fc;font-size:.85rem;font-weight:600;
+      margin-bottom:28px;animation:fadeInDown .8s both;
+    }
+    .beta-pill::before{
+      content:"";width:8px;height:8px;border-radius:50%;
+      background:#34d399;box-shadow:0 0 10px #34d399;
+      animation:blink 1.5s infinite;
+    }
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+    h1{
+      font-family:'Space Grotesk',sans-serif;
+      font-size:clamp(2.6rem,7vw,5.5rem);
+      font-weight:700;line-height:1.05;
+      letter-spacing:-.03em;
+      max-width:900px;margin:0 auto 24px;
+      animation:fadeInUp .8s .1s both;
+    }
+    h1 .gradient{
+      background:linear-gradient(135deg,var(--primary) 0%,var(--primary-2) 50%,var(--accent) 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .subtitle{
+      font-size:clamp(1.05rem,2vw,1.35rem);
+      color:var(--muted);max-width:680px;margin:0 auto 44px;
+      animation:fadeInUp .8s .2s both;
+    }
+
+    /* Waitlist card */
+    .card{
+      width:min(560px,100%);
+      padding:40px;border-radius:var(--radius);
+      background:var(--surface);
+      border:1px solid var(--border);
+      backdrop-filter:blur(20px);
+      box-shadow:var(--shadow);
+      animation:fadeInUp .8s .35s both;
+      position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:"";position:absolute;inset:0;border-radius:var(--radius);padding:1px;
+      background:linear-gradient(135deg,rgba(56,189,248,.5),rgba(244,114,182,.25),transparent 60%);
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+    }
+    .card h2{
+      font-family:'Space Grotesk',sans-serif;
+      font-size:1.5rem;margin-bottom:8px;
+    }
+    .card p{color:var(--muted);font-size:.95rem;margin-bottom:28px}
+    .form-group{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;text-align:left}
+    .form-group label{font-size:.8rem;font-weight:600;color:#cbd5e1;letter-spacing:.03em}
+    .form-group input{
+      width:100%;padding:15px 18px;border-radius:14px;
+      background:rgba(15,23,42,.7);border:1px solid var(--border);
+      color:var(--text);font-size:1rem;outline:none;
+      transition:border-color .2s,box-shadow .2s,background .2s;
+    }
+    .form-group input:focus{
+      border-color:rgba(56,189,248,.5);
+      box-shadow:0 0 0 4px rgba(56,189,248,.12);
+      background:rgba(15,23,42,.9);
+    }
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media(max-width:540px){.form-row{grid-template-columns:1fr}}
+    .btn{
+      width:100%;padding:16px;border-radius:14px;border:none;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      color:#0f172a;font-size:1.05rem;font-weight:800;cursor:pointer;
+      box-shadow:0 12px 32px rgba(56,189,248,.3);
+      transition:transform .15s,box-shadow .15s,filter .15s;
+      margin-top:8px;
+    }
+    .btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(56,189,248,.4)}
+    .btn:active{transform:translateY(0)}
+    .btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+    .success-msg{
+      display:none;flex-direction:column;align-items:center;gap:14px;
+      padding:10px 20px 30px;text-align:center;
+    }
+    .success-msg.show{display:flex}
+    .success-icon{
+      width:64px;height:64px;border-radius:50%;
+      background:rgba(52,211,153,.15);border:1px solid rgba(52,211,153,.3);
+      display:grid;place-items:center;color:#34d399;
+    }
+    .success-msg h3{font-size:1.35rem;font-family:'Space Grotesk',sans-serif}
+    .success-msg p{color:var(--muted);font-size:.95rem}
+    .spots{
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      margin-top:22px;font-size:.8rem;color:var(--muted);
+      animation:fadeInUp .8s .5s both;
+    }
+    .spots strong{color:#f472b6}
+    .spots span{width:6px;height:6px;border-radius:50%;background:var(--border)}
+
+    /* Floating particles */
+    .particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    .particle{
+      position:absolute;border-radius:50%;opacity:.35;
+      background:linear-gradient(135deg,var(--primary),var(--primary-2));
+      filter:blur(1px);
+      animation:floatUp 14s linear infinite;
+    }
+    @keyframes floatUp{
+      0%{transform:translateY(110vh) scale(0);opacity:0}
+      15%{opacity:.35}
+      100%{transform:translateY(-10vh) scale(1);opacity:0}
+    }
+
+    /* Features */
+    .features{
+      padding:100px 6% 120px;
+      display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:1200px;margin:0 auto;
+    }
+    .feature{
+      padding:32px;border-radius:var(--radius);
+      background:var(--surface-light);border:1px solid var(--border);
+      backdrop-filter:blur(16px);
+      transition:transform .25s,border-color .25s;
+      animation:fadeInUp .8s both;
+    }
+    .feature:nth-child(1){animation-delay:.1s}
+    .feature:nth-child(2){animation-delay:.2s}
+    .feature:nth-child(3){animation-delay:.3s}
+    .feature:hover{transform:translateY(-6px);border-color:rgba(56,189,248,.3)}
+    .feature-icon{
+      width:48px;height:48px;border-radius:14px;
+      background:linear-gradient(135deg,rgba(56,189,248,.15),rgba(129,140,248,.15));
+      border:1px solid rgba(56,189,248,.2);
+      display:grid;place-items:center;color:#7dd3fc;margin-bottom:20px;
+    }
+    .feature h3{font-size:1.15rem;margin-bottom:10px;font-family:'Space Grotesk',sans-serif}
+    .feature p{font-size:.9rem;color:var(--muted)}
+    @media(max-width:900px){.features{grid-template-columns:1fr}}
+
+    /* Scarcity strip */
+    .strip{
+      padding:60px 6%;text-align:center;border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(90deg,rgba(56,189,248,.05),rgba(244,114,182,.05));
+    }
+    .strip h2{font-family:'Space Grotesk',sans-serif;font-size:1.7rem;margin-bottom:10px}
+    .strip p{color:var(--muted);max-width:560px;margin:0 auto}
+
+    /* Footer */
+    footer{
+      padding:50px 6%;text-align:center;color:var(--muted);font-size:.85rem;
+      display:flex;flex-direction:column;align-items:center;gap:12px;
+    }
+    .socials{display:flex;gap:14px}
+    .socials a{
+      width:42px;height:42px;border-radius:50%;border:1px solid var(--border);
+      display:grid;place-items:center;color:var(--muted);
+      transition:color .2s,border-color .2s,transform .2s;
+    }
+    .socials a:hover{color:var(--text);border-color:rgba(56,189,248,.4);transform:translateY(-2px)}
+
+    /* Animations */
+    @keyframes fadeInUp{
+      from{opacity:0;transform:translateY(30px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    @keyframes fadeInDown{
+      from{opacity:0;transform:translateY(-20px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <div class="mesh"></div>
+
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-badge"><img src="logo.png" alt="Quant Quest Academy"></div>
+      Quant Quest Academy
+    </a>
+    <a href="#waitlist" class="nav-cta">Beta Listesine Katıl</a>
+  </nav>
+
+  <section class="hero">
+    <div class="particles" id="particles"></div>
+    <div class="beta-pill">Kapalı Beta Yakında</div>
+    <h1>Trader zihniyetini <span class="gradient">oyun gibi öğren.</span></h1>
+    <p class="subtitle">
+      FOMO, sabır, risk ve yapı okuma becerilerini RPG tarzı görevlerle geliştir.
+      Piyasayı hisset, hamlelerini bilinçli at.
+    </p>
+
+    <div class="card" id="waitlist">
+      <form id="beta-form" action="https://formspree.io/f/mwvdjekg" method="POST">
+        <h2>Kapalı beta için kaydol</h2>
+        <p>Sınırlı sayıda erken erişim hakkı. Sıraya gir, ilk deneyenlerden ol.</p>
+        <input type="hidden" name="_subject" value="🚀 Yeni Beta Kaydı — Quant Quest Academy">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Adın</label>
+            <input type="text" id="name" name="name" placeholder="İsmin" required autocomplete="name">
+          </div>
+          <div class="form-group">
+            <label for="email">E-posta</label>
+            <input type="email" id="email" name="email" placeholder="ornek@mail.com" required autocomplete="email">
+          </div>
+        </div>
+        <button type="submit" class="btn" id="submit-btn">
+          Bekleme Listesine Katıl
+        </button>
+      </form>
+      <div class="success-msg" id="success">
+        <div class="success-icon"><i data-lucide="check" style="width:28px;height:28px"></i></div>
+        <h3>Listeye kaydoldun!</h3>
+        <p>Kapalı beta açıldığında ilk seninle iletişime geçeceğiz. Hoş geldin, yolcu.</p>
+      </div>
+    </div>
+
+    <div class="spots">
+      <span></span><strong>124</strong> kişi ön kayıt yaptırdı <span></span> ilk 500 kontenjan
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature">
+      <div class="feature-icon"><i data-lucide="target" style="width:22px;height:22px"></i></div>
+      <h3>Gerçek chart, sanal risk</h3>
+      <p>Paranı riske atmadan geçmiş ve canlı piyasa senaryolarında pratik yap. Her hata bir ders, her doğru bir ilerleme.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon"><i data-lucide="brain-circuit" style="width:22px;height:22px"></i></div>
+      <h3>Zihniyet önce gelir</h3>
+      <p>FOMO, sabır, doğrulama ve disiplin üzerine kurulu mikro dersler. Teknikden önce psikolojiyi eğit.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon"><i data-lucide="trophy" style="width:22px;height:22px"></i></div>
+      <h3>Seri, rozet, ilerleme</h3>
+      <p>Günlük alışkanlık haline getiren seri sistemi, seviyeler ve sürpriz ödüllerle motivasyonu yüksek tut.</p>
+    </div>
+  </section>
+
+  <section class="strip">
+    <h2>İlk dalga sadece <span class="gradient">500 yolcu</span> için açılacak</h2>
+    <p>Erken erişimle akademinin ilk haritasını birlikte şekillendirmek istiyoruz. Geri bildirim verenler ömür boyu "Kurucu Yolcu" rozetine sahip olacak.</p>
+  </section>
+
+  <footer>
+    <div class="socials">
+      <a href="#" aria-label="Twitter"><i data-lucide="twitter" style="width:18px;height:18px"></i></a>
+      <a href="#" aria-label="Discord"><i data-lucide="message-circle" style="width:18px;height:18px"></i></a>
+      <a href="#" aria-label="YouTube"><i data-lucide="youtube" style="width:18px;height:18px"></i></a>
+    </div>
+    <p>© 2026 Quant Quest Academy. Kapalı beta sürecindeyiz.</p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // Particle generator
+    const particles = document.getElementById('particles');
+    for(let i=0;i<22;i++){
+      const p=document.createElement('div');
+      p.className='particle';
+      const size=Math.random()*6+3;
+      p.style.width=size+'px';p.style.height=size+'px';
+      p.style.left=Math.random()*100+'vw';
+      p.style.animationDuration=(Math.random()*10+8)+'s';
+      p.style.animationDelay=(Math.random()*8)+'s';
+      particles.appendChild(p);
+    }
+
+    // Form handling — Formspree (no backend, no email exposed in HTML)
+    const form=document.getElementById('beta-form');
+    const success=document.getElementById('success');
+    const btn=document.getElementById('submit-btn');
+
+    // Check if user came back from the form service after a successful submission
+    if(location.search.indexOf('submitted=1')!==-1){
+      form.style.display='none';
+      success.classList.add('show');
+      lucide.createIcons();
+      // clean the URL without reloading
+      if(window.history.replaceState) window.history.replaceState({},document.title,window.location.pathname);
+    }
+
+    form.addEventListener('submit',function(e){
+      const name=document.getElementById('name').value.trim();
+      const email=document.getElementById('email').value.trim();
+      if(!name || !email){e.preventDefault();return;}
+
+      btn.disabled=true;btn.textContent='Kaydediliyor...';
+
+      // Remove any previous _next field to avoid duplicates
+      const oldNext=form.querySelector('input[name="_next"]');
+      if(oldNext) oldNext.remove();
+
+      // Set the return URL so the form service redirects back to this page after submit
+      let next=document.createElement('input');
+      next.type='hidden';next.name='_next';
+      next.value=window.location.origin+window.location.pathname+'?submitted=1';
+      form.appendChild(next);
+    });
+
+    // Slowly and continuously grow the signup counter
+    const countEl=document.querySelector('.spots strong');
+    let count=124;
+    function tickCounter(){
+      count += 1;
+      countEl.textContent=count;
+      const nextTick=Math.random()*12000+8000; // 8-20 seconds
+      setTimeout(tickCounter,nextTick);
+    }
+    setTimeout(tickCounter,8000);
+  </script>
+</body>
+</html>
